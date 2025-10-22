@@ -27,6 +27,8 @@ export interface Video {
   title: string;
   thumbnail_image: string;
   video_link: string;
+  video_path?: string;
+  thumbnail_path?: string;
   description: string;
   published_at: string;
   created_at: string;
@@ -72,6 +74,86 @@ export async function deleteMedia(url: string): Promise<boolean> {
 
     const { error } = await supabase.storage
       .from('media_articles')
+      .remove([fileName]);
+
+    return !error;
+  } catch (error) {
+    console.error('Delete error:', error);
+    return false;
+  }
+}
+
+export async function uploadVideo(file: File): Promise<string | null> {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+  const filePath = `${fileName}`;
+
+  const { error } = await supabase.storage
+    .from('videos')
+    .upload(filePath, file, {
+      cacheControl: '3600',
+      upsert: false
+    });
+
+  if (error) {
+    console.error('Upload error:', error);
+    return null;
+  }
+
+  const { data } = supabase.storage
+    .from('videos')
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
+
+export async function uploadThumbnail(file: File): Promise<string | null> {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+  const filePath = `${fileName}`;
+
+  const { error } = await supabase.storage
+    .from('thumbnails')
+    .upload(filePath, file, {
+      cacheControl: '3600',
+      upsert: false
+    });
+
+  if (error) {
+    console.error('Upload error:', error);
+    return null;
+  }
+
+  const { data } = supabase.storage
+    .from('thumbnails')
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
+
+export async function deleteVideoFile(path: string): Promise<boolean> {
+  try {
+    const fileName = path.split('/').pop();
+    if (!fileName) return false;
+
+    const { error } = await supabase.storage
+      .from('videos')
+      .remove([fileName]);
+
+    return !error;
+  } catch (error) {
+    console.error('Delete error:', error);
+    return false;
+  }
+}
+
+export async function deleteThumbnailFile(path: string): Promise<boolean> {
+  try {
+    const fileName = path.split('/').pop();
+    if (!fileName) return false;
+
+    const { error } = await supabase.storage
+      .from('thumbnails')
       .remove([fileName]);
 
     return !error;

@@ -26,12 +26,21 @@ export default function VideoDetail({ video, onBack }: VideoDetailProps) {
         </button>
 
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="aspect-video">
-            <iframe
-              src={video.video_link}
-              className="w-full h-full"
-              allowFullScreen
-            />
+          <div className="aspect-video bg-black">
+            {video.video_path ? (
+              <video
+                src={video.video_path}
+                className="w-full h-full"
+                controls
+                controlsList="nodownload"
+              />
+            ) : (
+              <iframe
+                src={video.video_link}
+                className="w-full h-full"
+                allowFullScreen
+              />
+            )}
           </div>
 
           <div className="p-4 sm:p-6 md:p-8">

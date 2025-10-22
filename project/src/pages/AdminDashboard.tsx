@@ -19,7 +19,9 @@ export default function AdminDashboard({ onBack }: AdminDashboardProps) {
   const [creatingArticle, setCreatingArticle] = useState(false);
   const [creatingVideo, setCreatingVideo] = useState(false);
 
-
+  useEffect(() => {
+    loadContent();
+  }, []);
 
   const loadContent = async () => {
     const { data: articlesData } = await supabase
@@ -206,7 +208,7 @@ export default function AdminDashboard({ onBack }: AdminDashboardProps) {
                     <div key={video.id} className="flex items-center justify-between p-4 border rounded hover:bg-gray-50">
                       <div className="flex items-center gap-4 flex-1">
                         <img
-                          src={video.thumbnail_image}
+                          src={video.thumbnail_path || video.thumbnail_image}
                           alt={video.title}
                           className="w-24 h-16 object-cover rounded"
                         />
