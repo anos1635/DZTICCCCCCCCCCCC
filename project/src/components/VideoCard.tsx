@@ -14,7 +14,7 @@ export default function VideoCard({ video, onClick }: VideoCardProps) {
     >
       <div className="relative">
         <img
-          src={video.thumbnail_image}
+          src={video.thumbnail_file || video.thumbnail_image}
           alt={video.title}
           className="w-full h-48 object-cover"
         />
